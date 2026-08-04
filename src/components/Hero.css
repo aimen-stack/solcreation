@@ -1,0 +1,304 @@
+/*
+  Layout mirrors the Figma frame's absolute positions (1440x847 reference)
+  as percentages, with font sizes in cqw so the whole scene scales as one
+  unit instead of reflowing. Below 820px it switches to a simple stacked
+  layout — the source frame has no mobile variant to match against.
+*/
+.hero-section {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(180deg, #16c1b1 0%, #0ea6e4 100%);
+  font-family: 'Figtree', sans-serif;
+}
+
+.hero-stage {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1440 / 847;
+  overflow: hidden;
+}
+
+.hero-stage > * {
+  position: absolute;
+}
+
+/* Wraps the photo + ellipse + tint at exactly the stage's own box, so
+   their percentages still resolve against the 1440x847 reference. */
+.hero-photo-frame {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-photo-frame > * {
+  position: absolute;
+}
+
+/* Wraps the copy block the same way, so badge/headline/subcopy keep
+   resolving their percentages against the 1440x847 reference. Its own
+   empty space would otherwise sit on top of the nav (later in DOM order)
+   and block clicks, so it's pointer-events:none with children opted back in. */
+.hero-copy {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-copy > * {
+  position: absolute;
+  pointer-events: auto;
+}
+
+/* ---------- Photo ----------
+   The source photo has no alpha channel and its own teal studio backdrop
+   already close to the site gradient, so it's confined to the left portion
+   and faded into the background gradient at its right edge rather than
+   tiled/blended across the whole stage. */
+.hero-photo {
+  left: -14.9306%;
+  top: -0.5903%;
+  width: 121.6667%;
+  height: 115.3484%;
+  -webkit-mask-image: linear-gradient(to right, black 42%, transparent 56.27%);
+  mask-image: linear-gradient(to right, black 42%, transparent 56.27%);
+}
+
+.hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  display: block;
+}
+
+/* Decorative ring sitting behind the photo (earlier in DOM order, so the
+   opaque photo naturally occludes it and only its spillover past the
+   photo's edges/fade-mask shows); blending "overlay" against the teal
+   gradient underneath is what makes that spillover visible. */
+.hero-ellipse {
+  left: 34.3056%;
+  top: 37.3082%;
+  width: 46.875%;
+  height: 73.4356%;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.hero-ellipse img {
+  position: absolute;
+  inset: -14% -0.95% -14% -16.67%;
+  width: auto;
+  max-width: none;
+  height: auto;
+}
+
+/* ---------- Nav ---------- */
+.hero-nav {
+  left: 0;
+  top: 3.542%;
+  width: 100%;
+  height: 9.4452%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5.5556%;
+}
+
+.hero-logo img {
+  height: 4.5cqw;
+  width: auto;
+  display: block;
+}
+
+.hero-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2.7778cqw;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hero-nav-links a {
+  position: relative;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: clamp(11px, 1.0417cqw, 15px);
+  white-space: nowrap;
+  opacity: 0.95;
+  transition: opacity 0.2s ease;
+}
+
+.hero-nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.25s ease;
+}
+
+.hero-nav-links a:hover {
+  opacity: 1;
+}
+
+.hero-nav-links a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.hero-cta {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c7fff9 0%, #a9daff 100%);
+  box-shadow: 0 8px 8px 0 rgba(22, 193, 174, 0.15);
+  color: #0b1719;
+  font-weight: 600;
+  font-size: clamp(11px, 1.0417cqw, 15px);
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0.9722cqw 1.9444cqw;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.hero-cta:hover {
+  box-shadow: 0 10px 16px 0 rgba(22, 193, 174, 0.25);
+}
+
+.hero-cta:active {
+  transform: scale(0.96);
+}
+
+/* ---------- Copy column ---------- */
+.hero-badge {
+  left: 45.9028%;
+  top: 23.7307%;
+  width: 13.4722%;
+  min-width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4167cqw 1.1111cqw;
+  border-radius: 99px;
+  border: 1px solid #1e7990;
+  background: #e8fbf8;
+  color: #0b1719;
+  font-weight: 700;
+  font-size: clamp(9px, 0.8333cqw, 12px);
+  letter-spacing: 0.18px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero-headline {
+  left: 45.9028%;
+  top: 31.1688%;
+  width: 49.7917%;
+  color: #fff;
+  font-family: 'Newsreader', serif;
+  font-weight: 500;
+  font-size: clamp(22px, 5.1389cqw, 74px);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.hero-headline .hero-accent {
+  display: block;
+  background: linear-gradient(167.487deg, #00ff8c 25.906%, #13dcff 91.329%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subcopy {
+  left: 45.9028%;
+  top: 67.4145%;
+  width: 44.3056%;
+  color: #ffffff;
+  font-weight: 400;
+  font-size: clamp(14px, 1.5278cqw, 22px);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ---------- Mobile: stacked layout ---------- */
+@media (max-width: 820px) {
+  .hero-stage {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-logo img {
+    height: 28px;
+  }
+
+  .hero-stage > * {
+    position: static;
+  }
+
+  .hero-photo-frame {
+    position: relative;
+    height: 320px;
+    overflow: hidden;
+    order: 1;
+  }
+
+  .hero-photo-frame > * {
+    position: absolute;
+  }
+
+  .hero-ellipse {
+    display: none;
+  }
+
+  .hero-photo {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .hero-nav {
+    order: 0;
+    display: flex;
+    padding: 20px 24px;
+  }
+
+  .hero-nav-links {
+    display: none;
+  }
+
+  .hero-copy {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 32px 24px 48px;
+  }
+
+  .hero-badge,
+  .hero-headline,
+  .hero-subcopy {
+    position: static;
+    width: 100%;
+  }
+
+  .hero-headline {
+    font-size: 34px;
+  }
+
+  .hero-subcopy {
+    font-size: 17px;
+  }
+}

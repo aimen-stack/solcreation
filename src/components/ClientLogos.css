@@ -1,0 +1,53 @@
+.client-logos-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 120px,
+    black calc(100% - 120px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 120px,
+    black calc(100% - 120px),
+    transparent
+  );
+}
+
+.client-logos-track {
+  font-family: 'Hanken Grotesk', sans-serif;
+  animation: client-logos-scroll 28s linear infinite;
+}
+
+.client-logos-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes client-logos-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 640px) {
+  .client-logos-mask {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 48px,
+      black calc(100% - 48px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 48px,
+      black calc(100% - 48px),
+      transparent
+    );
+  }
+}
