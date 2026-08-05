@@ -104,7 +104,6 @@ export default function ResultsCta() {
           style={{ left: '77.36%', bottom: '52.59%' }}
         />
       </div>
-
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-16 lg:min-h-[560px] lg:justify-between">
         <Reveal>
           <h2 className="max-w-3xl font-['Newsreader',_serif] text-4xl font-bold leading-[normal] text-white sm:text-6xl lg:text-[80px]">
