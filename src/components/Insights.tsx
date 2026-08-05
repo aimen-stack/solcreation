@@ -1,8 +1,5 @@
-import { motion } from 'framer-motion'
+import { CoverflowCarousel } from './ui/coverflow-carousel'
 import Reveal from './Reveal'
-import StaggerReveal from './StaggerReveal'
-import { useSpotlight } from '../hooks/useSpotlight'
-import { useCardTilt } from '../hooks/useCardTilt'
 
 type Post = {
   thumbnail: string
@@ -17,8 +14,7 @@ const posts: Post[] = [
   {
     thumbnail: '/insights/thumbnail-1.png',
     category: 'Employer Health Plans',
-    title:
-      'Rethinking Total Cost of Care: A Practical Framework for Self-Funded Employers',
+    title: 'Rethinking Total Cost of Care: A Practical Framework for Self-Funded Employers',
     excerpt:
       'Most cost-containment programs stop at network discounts. We look at where direct-to-provider contracting and pharmacy strategy actually move the needle.',
     readTime: '8 min read',
@@ -42,64 +38,77 @@ const posts: Post[] = [
     readTime: '4 min read',
     date: 'Mar 2026',
   },
+  {
+    thumbnail: '/insights/thumbnail-4.jpg',
+    category: 'Marketing',
+    title: 'Why Most Healthcare Marketing Budgets Underperform',
+    excerpt:
+      'Spend follows channels, not outcomes. A simple attribution fix that changes where the next dollar should go.',
+    readTime: '6 min read',
+    date: 'Apr 2026',
+  },
+  {
+    thumbnail: '/insights/thumbnail-5.jpg',
+    category: 'Business Development',
+    title: 'The Referral Pipeline Most Practices Never Build',
+    excerpt:
+      'Growth usually gets chased through new patient acquisition. The bigger lever is almost always the one already in the building.',
+    readTime: '7 min read',
+    date: 'May 2026',
+  },
+  {
+    thumbnail: '/insights/thumbnail-6.jpg',
+    category: 'Project Management',
+    title: 'The 90-Day Playbook for New Health Plan Launches',
+    excerpt:
+      'The launches that hold together under pressure share one habit: they sequence dependencies before they sequence tasks.',
+    readTime: '6 min read',
+    date: 'Jun 2026',
+  },
+  {
+    thumbnail: '/insights/thumbnail-7.jpg',
+    category: 'Employer Health Plans',
+    title: "Self-Funding Isn't Right for Everyone - Here's the Math",
+    excerpt:
+      'The claims volume and risk tolerance thresholds we actually check before recommending a move off fully insured.',
+    readTime: '5 min read',
+    date: 'Jul 2026',
+  },
+  {
+    thumbnail: '/insights/thumbnail-8.jpg',
+    category: 'Digital Health',
+    title: 'The ROI Question Every Digital Health Pilot Should Answer First',
+    excerpt:
+      "Most pilots measure engagement. The ones that survive procurement measure something the CFO's office already tracks.",
+    readTime: '5 min read',
+    date: 'Aug 2026',
+  },
 ]
 
-function PostCard({ post }: { post: Post }) {
-  const spotlight = useSpotlight<HTMLElement>()
-  const tilt = useCardTilt<HTMLElement>()
-
-  return (
-    <motion.article
-      ref={(el) => {
-        spotlight.ref.current = el
-        tilt.ref.current = el
-      }}
-      onMouseMove={(e) => {
-        spotlight.onMouseMove(e)
-        tilt.onMouseMove(e)
-      }}
-      onMouseLeave={tilt.onMouseLeave}
-      style={{ rotateX: tilt.rotateX, rotateY: tilt.rotateY, transformPerspective: 800 }}
-      whileHover={{ y: -6, scale: 1.02 }}
-      whileTap={{ scale: 0.99 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      className="group relative isolate flex h-full flex-col overflow-hidden rounded-[20px] bg-white shadow-[0px_20px_40px_-8px_rgba(0,0,0,0.08),0px_8px_16px_-4px_rgba(0,0,0,0.06),0px_2px_4px_0px_rgba(0,0,0,0.04)]"
-    >
-      <div className="h-[275px] w-full shrink-0 overflow-hidden">
-        <img
-          src={post.thumbnail}
-          alt=""
-          className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
-        />
+// Line-clamping title/excerpt keeps every card the same height regardless of
+// how long each post's copy runs - the carousel's tilt math only depends on
+// card width, but uneven card heights would still look wrong sitting side by side.
+const slides = posts.map((post) => ({
+  src: post.thumbnail,
+  alt: post.title,
+  content: (
+    <div className="flex flex-1 flex-col gap-2 p-4">
+      <span className="inline-flex w-fit items-center rounded-full bg-[#e8fbf8] px-2.5 py-1 text-[10px] font-bold text-[#16c1ae]">
+        {post.category}
+      </span>
+      <h3 className="line-clamp-2 font-['Hanken_Grotesk',_sans-serif] text-[15px] leading-[1.3] font-semibold text-[#0b1719]">
+        {post.title}
+      </h3>
+      <p className="line-clamp-2 font-['Hanken_Grotesk',_sans-serif] text-[13px] leading-[1.5] text-[#5a7a77]">
+        {post.excerpt}
+      </p>
+      <div className="mt-auto flex items-center gap-1.5 pt-1 text-[11px]">
+        <span className="font-semibold text-[#0b1719]">{post.readTime}</span>
+        <span className="text-[#5a7a77]">· {post.date}</span>
       </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background:
-            'radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(22,193,174,0.1), transparent 70%)',
-        }}
-      />
-
-      <div className="relative flex flex-1 flex-col gap-3 p-6">
-        <span className="inline-flex w-fit items-center rounded-full bg-[#e8fbf8] px-3 py-1 text-[11px] font-bold text-[#16c1ae]">
-          {post.category}
-        </span>
-        <h3 className="font-['Hanken_Grotesk',_sans-serif] text-lg leading-[1.3] font-semibold text-[#0b1719]">
-          {post.title}
-        </h3>
-        <p className="font-['Hanken_Grotesk',_sans-serif] text-sm leading-[1.5] text-[#5a7a77]">
-          {post.excerpt}
-        </p>
-        <div className="mt-auto flex items-center gap-2 pt-4 text-xs">
-          <span className="font-semibold text-[#0b1719]">{post.readTime}</span>
-          <span className="text-[#5a7a77]">· {post.date}</span>
-        </div>
-      </div>
-    </motion.article>
-  )
-}
+    </div>
+  ),
+}))
 
 export default function Insights() {
   return (
@@ -115,13 +124,17 @@ export default function Insights() {
         </div>
       </Reveal>
 
-      <StaggerReveal className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {posts.map((post) => (
-          <div key={post.title} className="h-full">
-            <PostCard post={post} />
-          </div>
-        ))}
-      </StaggerReveal>
+      <div className="mt-16">
+        <CoverflowCarousel
+          slides={slides}
+          showPagination
+          showNavigation
+          cardWidth="clamp(220px, 26vw, 320px)"
+          cardHeight="calc(var(--cf-card) * 1.75)"
+          cardClassName="aspect-auto bg-white"
+          label="Recent writing carousel"
+        />
+      </div>
     </section>
   )
 }

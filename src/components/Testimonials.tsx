@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useState } from 'react'
+import { motion } from 'framer-motion'
 import Reveal from './Reveal'
 import { useSpotlight } from '../hooks/useSpotlight'
 import { useCardTilt } from '../hooks/useCardTilt'
@@ -35,35 +35,60 @@ const testimonials: Testimonial[] = [
   },
 ]
 
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
+// Depth of the stack behind the front card - a phone-carousel-style peek
+// (offset, scaled down, faded) rather than the flat 2-up grid this replaced.
+const STACK_OFFSET = [
+  { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 },
+  { x: 22, y: 14, scale: 0.96, rotate: 3, opacity: 0.7 },
+  { x: 40, y: 26, scale: 0.92, rotate: 6, opacity: 0.4 },
+]
+
+function TestimonialCard({
+  testimonial,
+  rank,
+  onAdvance,
+}: {
+  testimonial: Testimonial
+  rank: number
+  onAdvance: () => void
+}) {
   const spotlight = useSpotlight<HTMLElement>()
   const tilt = useCardTilt<HTMLElement>()
+  const isFront = rank === 0
+  const depth = STACK_OFFSET[Math.min(rank, STACK_OFFSET.length - 1)]
 
   return (
     <motion.article
       ref={(el) => {
+        if (!isFront) return
         spotlight.ref.current = el
         tilt.ref.current = el
       }}
-      onMouseMove={(e) => {
-        spotlight.onMouseMove(e)
-        tilt.onMouseMove(e)
+      onMouseMove={isFront ? spotlight.onMouseMove : undefined}
+      onMouseLeave={isFront ? tilt.onMouseLeave : undefined}
+      onClick={isFront ? undefined : onAdvance}
+      animate={{ x: depth.x, y: depth.y, scale: depth.scale, rotate: depth.rotate, opacity: depth.opacity }}
+      transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+      style={{
+        rotateX: isFront ? tilt.rotateX : 0,
+        rotateY: isFront ? tilt.rotateY : 0,
+        transformPerspective: 800,
+        zIndex: testimonials.length - rank,
+        pointerEvents: isFront ? 'auto' : 'none',
       }}
-      onMouseLeave={tilt.onMouseLeave}
-      style={{ rotateX: tilt.rotateX, rotateY: tilt.rotateY, transformPerspective: 800 }}
-      whileHover={{ y: -6, scale: 1.02 }}
-      whileTap={{ scale: 0.99 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      className="group relative isolate flex h-full flex-col overflow-hidden rounded-[20px] bg-white p-10 shadow-[0px_24px_24px_0px_rgba(11,23,25,0.02),0px_10px_12px_0px_rgba(11,23,25,0.03)] sm:p-14"
+      whileHover={isFront ? { y: depth.y - 6 } : undefined}
+      className="group absolute inset-0 isolate flex flex-col overflow-hidden rounded-[20px] bg-white p-10 shadow-[0px_24px_24px_0px_rgba(11,23,25,0.06),0px_10px_12px_0px_rgba(11,23,25,0.04)] sm:p-14"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background:
-            'radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(22,193,174,0.1), transparent 70%)',
-        }}
-      />
+      {isFront && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{
+            background:
+              'radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(22,193,174,0.1), transparent 70%)',
+          }}
+        />
+      )}
 
       <span className="pointer-events-none absolute top-6 left-8 font-['Newsreader',_serif] text-7xl leading-none font-bold text-[#e8fbf8] sm:top-8 sm:left-10">
         "
@@ -87,32 +112,10 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 }
 
 export default function Testimonials() {
-  const [startIndex, setStartIndex] = useState(0)
-  const [isTransitioning, setIsTransitioning] = useState(false)
-  // React state updates are batched/async, so a burst of clicks fired
-  // within the same tick could all read the same stale `isTransitioning`
-  // closure and slip past the guard. This ref updates synchronously, so
-  // only the very first click in any burst ever proceeds.
-  const isTransitioningRef = useRef(false)
-
-  const handleNext = () => {
-    if (isTransitioningRef.current) return
-    isTransitioningRef.current = true
-    setIsTransitioning(true)
-    setStartIndex((i) => (i + 1) % testimonials.length)
-    window.setTimeout(() => {
-      isTransitioningRef.current = false
-      setIsTransitioning(false)
-    }, 500)
-  }
-
-  // Two-up sliding window: advancing shifts which pair is shown by one,
-  // wrapping around, so every testimonial is reachable regardless of how
-  // many there are in total.
-  const visiblePair = [
-    testimonials[startIndex % testimonials.length],
-    testimonials[(startIndex + 1) % testimonials.length],
-  ]
+  // Order of testimonials front-to-back; advancing rotates the front card
+  // to the back instead of sliding a whole pair off-screen.
+  const [order, setOrder] = useState(testimonials.map((_, i) => i))
+  const advance = () => setOrder((current) => [...current.slice(1), current[0]])
 
   return (
     <section className="relative overflow-hidden bg-white px-6 py-24 md:px-20 md:py-32">
@@ -133,9 +136,7 @@ export default function Testimonials() {
       <div
         aria-hidden="true"
         className="absolute left-1/2 top-0 flex size-[70px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-[0px_10px_28px_-6px_rgba(22,193,174,0.25)]"
-      >
-        <img src="/testimonials/sparkles.svg" alt="" className="size-[35px]" />
-      </div>
+      />
 
       <div className="relative mx-auto flex max-w-6xl flex-col gap-12 lg:flex-row lg:items-start lg:gap-16">
         <Reveal className="lg:w-[380px] lg:shrink-0">
@@ -151,10 +152,7 @@ export default function Testimonials() {
               say when the work is done.
             </h2>
 
-            <div
-              aria-hidden="true"
-              className="mt-6 ml-10 hidden flex-col items-center md:flex"
-            >
+            <div aria-hidden="true" className="mt-6 ml-10 hidden flex-col items-center md:flex">
               <span className="size-3 rounded-full bg-[#15bfb2]" />
               <span className="h-24 w-px bg-[#15bfb2]/30" />
               <img src="/testimonials/pendant.svg" alt="" className="w-12" />
@@ -164,36 +162,25 @@ export default function Testimonials() {
 
         <div className="relative flex-1">
           <Reveal>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={startIndex}
-                className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2"
-                initial={{ opacity: 0, y: 20, scale: 0.97 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                  transition: { duration: 0.5, ease: [0.34, 1.56, 0.64, 1] },
-                }}
-                exit={{ opacity: 0, y: -20, transition: { duration: 0.4, ease: 'easeOut' } }}
-              >
-                {visiblePair.map((testimonial) => (
-                  <div key={testimonial.name + testimonial.role} className="h-full">
-                    <TestimonialCard testimonial={testimonial} />
-                  </div>
-                ))}
-              </motion.div>
-            </AnimatePresence>
+            <div className="relative h-[420px] sm:h-[360px]">
+              {order.map((testimonialIndex, rank) => (
+                <TestimonialCard
+                  key={testimonials[testimonialIndex].name + testimonials[testimonialIndex].role}
+                  testimonial={testimonials[testimonialIndex]}
+                  rank={rank}
+                  onAdvance={advance}
+                />
+              ))}
+            </div>
           </Reveal>
 
           <motion.button
             type="button"
             aria-label="More testimonials"
-            onClick={handleNext}
-            disabled={isTransitioning}
+            onClick={advance}
             whileTap={{ scale: 0.9 }}
             transition={{ duration: 0.15 }}
-            className="absolute top-1/2 right-0 hidden size-[52px] -translate-y-1/2 translate-x-1/2 transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-60 lg:block"
+            className="absolute top-1/2 right-0 z-20 hidden size-[52px] -translate-y-1/2 translate-x-1/2 transition-transform hover:scale-105 lg:block"
           >
             <img src="/testimonials/arrow-button.svg" alt="" className="size-full" />
           </motion.button>

@@ -2,6 +2,8 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Footer from './Footer'
 import ScrollProgressBall from './ScrollProgressBall'
+import RibbonCursor from './RibbonCursor'
+import SmoothScroll from './SmoothScroll'
 
 const links = [
   { to: '/', label: 'Home' },
@@ -15,6 +17,8 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <SmoothScroll />
+      <RibbonCursor />
       <ScrollProgressBall />
       {!isHome && (
         <header className="sticky top-0 z-50 border-b border-black/5 bg-paper/80 backdrop-blur">

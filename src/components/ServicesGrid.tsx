@@ -3,13 +3,24 @@ import { motion } from 'framer-motion'
 import Reveal from './Reveal'
 import { useSpotlight } from '../hooks/useSpotlight'
 import { useCardTilt } from '../hooks/useCardTilt'
+import {
+  BusinessDevIcon,
+  CostReductionIcon,
+  DigitalHealthIcon,
+  EmployerPlansIcon,
+  MarketingIcon,
+  ProjectManagementIcon,
+} from './icons/ServiceIcons'
 
 type Service = {
   number: string
   title: string
   description: string
-  icon: string
+  icon: (props: { className?: string }) => React.JSX.Element
   iconGradient: string
+  // Card 2's gradient is near-white - the icon needs a dark stroke there
+  // instead of the white used against every other (dark/saturated) gradient.
+  iconClassName?: string
 }
 
 const services: Service[] = [
@@ -18,7 +29,7 @@ const services: Service[] = [
     title: 'Digital Health Consulting',
     description:
       'We help organizations evaluate, implement, and optimize digital health solutions that improve patient outcomes and operational performance.',
-    icon: '/services/icon-1.svg',
+    icon: DigitalHealthIcon,
     iconGradient: 'from-[#16c1ae] to-[#3ea6f5]',
   },
   {
@@ -26,15 +37,16 @@ const services: Service[] = [
     title: 'Cost Reduction & Efficiency',
     description:
       'Our team identifies cost-saving opportunities across facilities, operations, and vendor relationships.',
-    icon: '/services/icon-2.svg',
+    icon: CostReductionIcon,
     iconGradient: 'from-[#effffa] via-[#d4fff9] to-[#b7fff7]',
+    iconClassName: 'size-7 text-[#0b7a6f]',
   },
   {
     number: '03',
     title: 'Employer Health Plan Consulting',
     description:
       'We partner with employers to design, optimize, and manage high-performing health plans.',
-    icon: '/services/icon-3.svg',
+    icon: EmployerPlansIcon,
     iconGradient: 'from-[#3ea6f5] to-[#7eebc9]',
   },
   {
@@ -42,14 +54,14 @@ const services: Service[] = [
     title: 'Business Development',
     description:
       'We support growth initiatives through market analysis, partnership development, and strategic outreach.',
-    icon: '/services/icon-4.svg',
+    icon: BusinessDevIcon,
     iconGradient: 'from-[#12a392] to-[#16c1ae]',
   },
   {
     number: '05',
     title: 'Marketing & Go-To-Market',
     description: 'We design and execute strategies that position your organization for success.',
-    icon: '/services/icon-5.svg',
+    icon: MarketingIcon,
     iconGradient: 'from-[#1e7fcc] to-[#3ea6f5]',
   },
   {
@@ -57,7 +69,7 @@ const services: Service[] = [
     title: 'Project & Program Management',
     description:
       'We provide structured oversight to ensure initiatives are delivered on time, on budget, and aligned with strategic objectives.',
-    icon: '/services/icon-6.svg',
+    icon: ProjectManagementIcon,
     iconGradient: 'from-[#16c1ae] to-[#7eebc9]',
   },
 ]
@@ -98,7 +110,7 @@ function ServiceCard({ service }: { service: Service }) {
           transition={{ type: 'spring', stiffness: 400, damping: 15 }}
           className={`flex size-14 items-center justify-center rounded-2xl bg-gradient-to-r shadow-[0px_10px_22px_0px_rgba(22,193,174,0.2),0px_6px_14px_0px_rgba(0,0,0,0.08)] ${service.iconGradient}`}
         >
-          <img src={service.icon} alt="" aria-hidden="true" className="size-7" />
+          <service.icon className={service.iconClassName ?? 'size-7 text-white'} />
         </motion.div>
         <span className="text-sm font-semibold text-[#5a7a77]">{service.number}</span>
       </div>
