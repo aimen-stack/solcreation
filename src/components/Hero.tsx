@@ -8,6 +8,7 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion'
+import type { Variants } from 'framer-motion'
 import { useMagnetic } from '../hooks/useMagnetic'
 import './Hero.css'
 
@@ -16,19 +17,19 @@ const headlineWords = 'Transforming healthcare through'.split(' ')
 const rotatingWords = ['strategy', 'innovation', 'execution.']
 const ROTATE_MS = 1800
 
-const navContainer = {
+const navContainer: Variants = {
   animate: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
 }
-const navItem = {
+const navItem: Variants = {
   initial: { opacity: 0, y: -10 },
   animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: 'easeOut' } },
 }
 
-const wordContainer = {
+const wordContainer: Variants = {
   initial: {},
   whileInView: { transition: { staggerChildren: 0.05 } },
 }
-const word = {
+const word: Variants = {
   initial: { y: '110%' },
   whileInView: { y: '0%', transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } },
 }

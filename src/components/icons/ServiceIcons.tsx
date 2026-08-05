@@ -1,28 +1,29 @@
 import { motion } from 'framer-motion'
-import type { Transition } from 'framer-motion'
+import type { Variants } from 'framer-motion'
 
 type Shape =
   | { type: 'polyline'; points: string }
   | { type: 'path'; d: string }
   | { type: 'rect'; x: number; y: number; width: number; height: number; rx?: number }
 
-const draw = (delay: number): { hidden: object; visible: object; transition: Transition } => ({
+const draw = (delay: number): Variants => ({
   hidden: { pathLength: 0, opacity: 0 },
-  visible: { pathLength: 1, opacity: 1 },
-  transition: { duration: 0.7, delay, ease: 'easeOut' },
+  visible: {
+    pathLength: 1,
+    opacity: 1,
+    transition: { duration: 0.7, delay, ease: 'easeOut' },
+  },
 })
 
 function Shapes({ shapes }: { shapes: Shape[] }) {
   return (
     <>
       {shapes.map((shape, i) => {
-        const anim = draw(i * 0.15)
         const common = {
           initial: 'hidden',
           whileInView: 'visible',
           viewport: { once: false, amount: 0.6 },
-          variants: { hidden: anim.hidden, visible: anim.visible },
-          transition: anim.transition,
+          variants: draw(i * 0.15),
           fill: 'none',
           stroke: 'currentColor',
           strokeWidth: 1.75,
