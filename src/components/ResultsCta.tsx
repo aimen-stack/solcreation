@@ -1,6 +1,14 @@
 import { useLayoutEffect, useRef } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import Reveal from './Reveal'
+import StatCounter from './StatCounter'
+import { useMagnetic } from '../hooks/useMagnetic'
+
+const stats = [
+  { value: 150, suffix: '+', label: 'Organizations served' },
+  { value: 35, suffix: '%', label: 'Avg. cost reduction' },
+  { value: 98, suffix: '%', label: 'Client retention' },
+]
 
 // White ribbon tube shape (traced from results-cta/ribbon.svg).
 const RIBBON_D =
@@ -84,6 +92,7 @@ function RibbonBall({ shouldReduceMotion }: { shouldReduceMotion: boolean | null
 
 export default function ResultsCta() {
   const shouldReduceMotion = useReducedMotion()
+  const ctaMagnetic = useMagnetic<HTMLButtonElement>()
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-[#16c1b1] to-[#0ea6e4] px-6 py-24 md:px-20 md:py-32">
@@ -114,12 +123,27 @@ export default function ResultsCta() {
             Helping healthcare organizations and employers reduce costs, improve
             outcomes, and move forward with confidence.
           </p>
-          <button
+          <motion.button
+            ref={ctaMagnetic.ref}
+            onMouseMove={ctaMagnetic.onMouseMove}
+            onMouseLeave={ctaMagnetic.onMouseLeave}
+            style={{ x: ctaMagnetic.x, y: ctaMagnetic.y }}
             type="button"
             className="mt-10 rounded-full border border-white px-7 py-3.5 text-[15px] font-semibold text-white shadow-[0px_8px_16px_0px_rgba(22,193,174,0.15)] transition-colors hover:bg-white hover:text-[#0b7a86] active:scale-[0.97]"
           >
             Start a Conversation
-          </button>
+          </motion.button>
+
+          <div className="mt-14 flex flex-wrap gap-10 sm:gap-16">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col gap-1">
+                <p className="font-['Newsreader',_serif] text-4xl font-semibold text-white sm:text-5xl">
+                  <StatCounter value={stat.value} suffix={stat.suffix} />
+                </p>
+                <p className="text-sm text-white/80">{stat.label}</p>
+              </div>
+            ))}
+          </div>
         </Reveal>
 
         <p className="max-w-md font-light text-[15px] text-white/90">
