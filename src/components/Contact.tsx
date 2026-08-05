@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion'
 import StaggerReveal from './StaggerReveal'
 import { useSpotlight } from '../hooks/useSpotlight'
+import { useMagnetic } from '../hooks/useMagnetic'
 
 export default function Contact() {
   const spotlight = useSpotlight<HTMLFormElement>()
+  const submitMagnetic = useMagnetic<HTMLButtonElement>(0.25, 70)
 
   return (
     <section className="bg-gradient-to-b from-[#e8fbf8] to-white px-6 py-24 md:px-20 md:py-32">
@@ -102,12 +104,16 @@ export default function Contact() {
             </label>
 
             <div className="flex flex-col gap-3">
-              <button
+              <motion.button
+                ref={submitMagnetic.ref}
+                onMouseMove={submitMagnetic.onMouseMove}
+                onMouseLeave={submitMagnetic.onMouseLeave}
+                style={{ x: submitMagnetic.x, y: submitMagnetic.y }}
                 type="submit"
                 className="flex h-[52px] items-center justify-center rounded-full bg-gradient-to-r from-[#16c1ae] to-[#3ea6f5] px-6 text-sm font-bold text-white shadow-[0px_10px_12px_0px_rgba(22,193,174,0.15)] transition-transform hover:scale-[1.02] active:scale-[0.97]"
               >
                 Send Message
-              </button>
+              </motion.button>
               <p className="text-sm text-[#5a7a77]/90">Demo form - it doesn't send yet.</p>
             </div>
           </StaggerReveal>
