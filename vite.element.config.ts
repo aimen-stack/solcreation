@@ -13,6 +13,13 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  define: {
+    // React's internals reference process.env.NODE_ENV directly. In app
+    // mode Vite replaces this automatically, but this separate
+    // library-mode build needs it declared explicitly or the bundle
+    // throws "process is not defined" the instant it loads in a browser.
+    'process.env.NODE_ENV': JSON.stringify('production'),
+  },
   build: {
     outDir: 'dist-element',
     cssCodeSplit: false,
@@ -24,9 +31,6 @@ export default defineConfig({
     },
     rollupOptions: {
       output: {
-        // Bundle everything (React, Framer Motion, GSAP, Lenis, etc.) into
-        // the one file - Wix only lets you point Custom Element at a
-        // single script URL, no separate chunk loading.
         inlineDynamicImports: true,
       },
     },
